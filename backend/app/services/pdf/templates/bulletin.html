@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Relevé de Notes - {{ student.matricule }}</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 14mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+      font-size: 11px;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      line-height: 1.35;
+    }
+    .header-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .header-fr {
+      width: 38%;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .header-fr .inst {
+      margin-top: 8px;
+      font-weight: 700;
+    }
+    .header-logo {
+      width: 20%;
+      text-align: center;
+      font-size: 9px;
+      color: #6b7280;
+    }
+    .header-ar {
+      width: 38%;
+      direction: rtl;
+      text-align: right;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .header-ar .inst {
+      margin-top: 8px;
+      font-weight: 700;
+    }
+    .title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 8px 0 14px 0;
+      text-transform: uppercase;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 11px;
+    }
+    .meta-field {
+      width: 48%;
+    }
+    .meta-label {
+      font-weight: 700;
+    }
+    table.grades {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+    table.grades th,
+    table.grades td {
+      border: 1px solid #111827;
+      padding: 5px 6px;
+      text-align: left;
+    }
+    table.grades th {
+      background-color: #eef2f6;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    table.grades td.num {
+      text-align: center;
+    }
+    table.grades tr {
+      page-break-inside: avoid;
+    }
+    .summary-box {
+      border: 1px solid #111827;
+      background-color: #eef2f6;
+      padding: 8px 10px;
+      margin-top: 8px;
+      page-break-inside: avoid;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .summary-row:last-child {
+      margin-bottom: 0;
+    }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 9.5px;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-grid">
+    <div class="header-fr">
+      <div>République Algérienne Démocratique et Populaire</div>
+      <div>Ministère de l'Enseignement Supérieur et de la Recherche Scientifique</div>
+      <div>Ministère de la Santé</div>
+      <div class="inst">{{ institution_name }}</div>
+    </div>
+    <div class="header-logo">
+      {% if institution_logo_url %}
+        <img src="{{ institution_logo_url }}" alt="Logo" style="max-height: 54px;" />
+      {% else %}
+        <div style="border: 1px dashed #9ca3af; padding: 10px; border-radius: 50%; display: inline-block;">
+          Emblème
+        </div>
+      {% endif %}
+    </div>
+    <div class="header-ar">
+      <div>الجمهورية الجزائرية الديمقراطية الشعبية</div>
+      <div>وزارة التعليم العالي و البحث العلمي</div>
+      <div>وزارة الصحة</div>
+      <div class="inst">{{ institution_name_ar }}</div>
+    </div>
+  </div>
+
+  <div class="title">RELEVE DE NOTES</div>
+
+  <div class="meta-row">
+    <div class="meta-field">
+      <span class="meta-label">Année Académique :</span> {{ academic_year }}
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Niveau / Classe :</span> {{ class_label }}
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-field">
+      <span class="meta-label">Nom :</span> {{ student.last_name }}
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Prénom :</span> {{ student.first_name }}
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-field">
+      <span class="meta-label">Semestre :</span> {{ semester_label }}
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">Session :</span> {{ session_label }}
+    </div>
+  </div>
+
+  <table class="grades">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Unité d'enseignement (UE)</th>
+        <th style="width: 40%;">Matière / Module</th>
+        <th style="width: 10%; text-align: center;">Note</th>
+        <th style="width: 8%; text-align: center;">Coef.</th>
+        <th style="width: 9%; text-align: center;">Crédits</th>
+        <th style="width: 11%; text-align: center;">Statut</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in courses %}
+      <tr>
+        <td>{{ item.ue or "" }}</td>
+        <td>{{ item.course_name }}</td>
+        <td class="num">{{ item.mark_display }}</td>
+        <td class="num">{{ item.coefficient }}</td>
+        <td class="num">{{ item.credit_value }}</td>
+        <td class="num">{{ item.status_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary-box">
+    <div class="summary-row">
+      <div><span class="meta-label">Moyenne du semestre :</span> {{ summary.average }}</div>
+      <div><span class="meta-label">Crédits acquis :</span> {{ summary.earned_credits }}</div>
+      <div><span class="meta-label">Décision :</span> {{ summary.decision }}</div>
+    </div>
+    <div class="summary-row">
+      <div><span class="meta-label">Appréciation académique :</span> {{ summary.appreciation }}</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Document généré à partir des résultats du semestre importés et validés par l'établissement.
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+mutation CreateAcademicYear($name: String!, $isActive: Boolean!) @auth(level: NO_ACCESS) {
+  academicYear_insert(data: { name: $name, isActive: $isActive })
+}
+
+mutation CreateAcademicProgram($name: String!, $description: String) @auth(level: NO_ACCESS) {
+  academicProgram_insert(data: { name: $name, description: $description, isActive: true })
+}

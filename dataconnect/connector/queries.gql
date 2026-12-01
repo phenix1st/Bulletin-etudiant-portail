@@ -1,0 +1,21 @@
+query GetStudentByMatricule($matricule: String!) @auth(level: NO_ACCESS) {
+  students(where: { matricule: { eq: $matricule } }) {
+    id
+    matricule
+    matriculeProgres
+    firstName
+    lastName
+    gender
+    bacSeries
+  }
+}
+
+query ListAcademicYears @auth(level: NO_ACCESS) {
+  academicYears(orderBy: [{ name: DESC }]) {
+    id
+    name
+    startDate
+    endDate
+    isActive
+  }
+}

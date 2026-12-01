@@ -1,0 +1,155 @@
+type Student @table(name: "students") {
+  id: UUID! @default(expr: "uuidV4()")
+  matricule: String! @unique
+  matriculeProgres: String @col(name: "matricule_progres")
+  firstName: String! @col(name: "first_name")
+  lastName: String! @col(name: "last_name")
+  gender: String
+  dateOfBirth: Date @col(name: "date_of_birth")
+  bacSeries: String @col(name: "bac_series")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type StudentAccount @table(name: "student_accounts") {
+  id: UUID! @default(expr: "uuidV4()")
+  student: Student! @unique
+  passwordHash: String! @col(name: "password_hash")
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+  isDeleted: Boolean! @default(value: false) @col(name: "is_deleted")
+  mustChangePassword: Boolean! @default(value: true) @col(name: "must_change_password")
+  lastLogin: Timestamp @col(name: "last_login")
+  deletedAt: Timestamp @col(name: "deleted_at")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type AdminAccount @table(name: "admin_accounts") {
+  id: UUID! @default(expr: "uuidV4()")
+  username: String! @unique
+  passwordHash: String! @col(name: "password_hash")
+  role: String! @default(value: "admin")
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+  isDeleted: Boolean! @default(value: false) @col(name: "is_deleted")
+  mustChangePassword: Boolean! @default(value: false) @col(name: "must_change_password")
+  lastLogin: Timestamp @col(name: "last_login")
+  deletedAt: Timestamp @col(name: "deleted_at")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type AcademicYear @table(name: "academic_years") {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String! @unique
+  startDate: Date @col(name: "start_date")
+  endDate: Date @col(name: "end_date")
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+}
+
+type AcademicProgram @table(name: "academic_programs") {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String! @unique
+  description: String
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+}
+
+type AcademicClass @table(name: "academic_classes") {
+  id: UUID! @default(expr: "uuidV4()")
+  academicYear: AcademicYear!
+  academicProgram: AcademicProgram!
+  studyYear: String! @col(name: "study_year")
+  className: String! @col(name: "class_name")
+  section: String
+  groupName: String @col(name: "group_name")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+}
+
+type Enrollment @table(name: "enrollments") {
+  id: UUID! @default(expr: "uuidV4()")
+  student: Student!
+  academicClass: AcademicClass!
+  enrollmentStatus: String! @default(value: "active") @col(name: "enrollment_status")
+  enrolledAt: Timestamp! @default(expr: "request.time") @col(name: "enrolled_at")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+}
+
+type AcademicPeriod @table(name: "academic_periods") {
+  id: UUID! @default(expr: "uuidV4()")
+  academicYear: AcademicYear!
+  academicProgram: AcademicProgram!
+  studyYear: String! @col(name: "study_year")
+  code: String!
+  label: String!
+  sequenceNumber: Int! @default(value: 1) @col(name: "sequence_number")
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+}
+
+type ExaminationSession @table(name: "examination_sessions") {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String!
+  code: String! @unique
+  description: String
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+}
+
+type SemesterAttempt @table(name: "semester_attempts") {
+  id: UUID! @default(expr: "uuidV4()")
+  enrollment: Enrollment!
+  academicPeriod: AcademicPeriod!
+  examinationSession: ExaminationSession!
+  status: String! @default(value: "published")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type Course @table(name: "courses") {
+  id: UUID! @default(expr: "uuidV4()")
+  name: String!
+  code: String
+  description: String
+  isActive: Boolean! @default(value: true) @col(name: "is_active")
+}
+
+type ClassCourse @table(name: "class_courses") {
+  id: UUID! @default(expr: "uuidV4()")
+  academicClass: AcademicClass!
+  academicPeriod: AcademicPeriod!
+  course: Course!
+  coefficient: Float! @default(value: 1.0)
+  creditValue: Float! @default(value: 0.0) @col(name: "credit_value")
+  displayOrder: Int! @default(value: 0) @col(name: "display_order")
+}
+
+type Grade @table(name: "grades") {
+  id: UUID! @default(expr: "uuidV4()")
+  semesterAttempt: SemesterAttempt!
+  classCourse: ClassCourse!
+  mark: Float
+  gradeStatus: String @col(name: "grade_status")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type SemesterResult @table(name: "semester_results") {
+  id: UUID! @default(expr: "uuidV4()")
+  semesterAttempt: SemesterAttempt! @unique
+  total: Float
+  average: Float
+  earnedCredits: Float @col(name: "earned_credits")
+  decision: String
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}
+
+type AnnualSummary @table(name: "annual_summaries") {
+  id: UUID! @default(expr: "uuidV4()")
+  enrollment: Enrollment! @unique
+  rank: Int
+  semester1Average: Float @col(name: "semester_1_average")
+  semester2Average: Float @col(name: "semester_2_average")
+  annualAverage: Float @col(name: "annual_average")
+  createdAt: Timestamp! @default(expr: "request.time") @col(name: "created_at")
+  updatedAt: Timestamp! @default(expr: "request.time") @col(name: "updated_at")
+}

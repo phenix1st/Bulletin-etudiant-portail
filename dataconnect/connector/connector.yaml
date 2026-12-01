@@ -1,0 +1,3 @@
+connectorId: "portal-api"
+generate:
+  javascriptSdk: []

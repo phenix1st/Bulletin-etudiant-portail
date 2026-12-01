@@ -1,0 +1,35 @@
+[project]
+name = "student-academic-portal-backend"
+version = "0.1.0"
+description = "FastAPI backend for the Student Academic Portal (Firebase Realtime Database)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "firebase-admin>=6.6.0",
+    "argon2-cffi>=23.1.0",
+    "itsdangerous>=2.2.0",
+    "python-multipart>=0.0.17",
+    "pandas>=2.2.0",
+    "openpyxl>=3.1.5",
+    "xlrd>=2.0.1",
+    "jinja2>=3.1.4",
+    "playwright>=1.48.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.27.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

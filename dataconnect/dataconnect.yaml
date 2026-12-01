@@ -1,0 +1,11 @@
+specVersion: "v1"
+serviceId: "student-academic-portal"
+location: "europe-west1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "academic_portal"
+      cloudSql:
+        instanceId: "academic-portal-pg"
+connectorDirs: ["./connector"]
